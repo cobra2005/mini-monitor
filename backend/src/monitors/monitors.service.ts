@@ -11,6 +11,7 @@ import {
   type StatsQuery,
   type UpdateMonitorInput,
 } from '../common/schemas/monitor.schema.js';
+import { MonitorRunnerService } from '../engine/monitor-runner.service.js';
 import { UptimeService } from '../engine/uptime.service.js';
 import { EventsGateway } from '../events/events.gateway.js';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -30,6 +31,7 @@ export class MonitorsService {
     private readonly prisma: PrismaService,
     private readonly uptimeService: UptimeService,
     private readonly eventsGateway: EventsGateway,
+    private readonly monitorRunner: MonitorRunnerService,
   ) {}
 
   async findAllEnriched(): Promise<MonitorApi[]> {
@@ -49,6 +51,10 @@ export class MonitorsService {
     const monitor = await this.prisma.monitor.create({
       data: toCreateMonitorData(input),
     });
+
+    if (monitor.active) {
+      this.monitorRunner.start(monitor.id);
+    }
 
     const enriched = await this.enrichMonitor(monitor);
     await this.broadcastMonitorList();
@@ -72,6 +78,11 @@ export class MonitorsService {
       data: toUpdateMonitorData(input),
     });
 
+    this.monitorRunner.stop(id);
+    if (monitor.active) {
+      this.monitorRunner.start(id);
+    }
+
     const enriched = await this.enrichMonitor(monitor);
     await this.broadcastMonitorList();
     return enriched;
@@ -79,6 +90,7 @@ export class MonitorsService {
 
   async remove(id: number): Promise<{ ok: true }> {
     await this.findByIdOrThrow(id);
+    this.monitorRunner.stop(id);
     await this.prisma.monitor.delete({ where: { id } });
     await this.broadcastMonitorList();
     return { ok: true };
@@ -86,6 +98,8 @@ export class MonitorsService {
 
   async pause(id: number): Promise<MonitorApi> {
     await this.findByIdOrThrow(id);
+    this.monitorRunner.stop(id);
+
     const monitor = await this.prisma.monitor.update({
       where: { id },
       data: { active: false },
@@ -98,10 +112,13 @@ export class MonitorsService {
 
   async resume(id: number): Promise<MonitorApi> {
     await this.findByIdOrThrow(id);
+
     const monitor = await this.prisma.monitor.update({
       where: { id },
       data: { active: true },
     });
+
+    this.monitorRunner.start(id);
 
     const enriched = await this.enrichMonitor(monitor);
     await this.broadcastMonitorList();

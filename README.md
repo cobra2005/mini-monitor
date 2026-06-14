@@ -70,9 +70,9 @@ npm run build
 | Phase | Nội dung | Trạng thái |
 |-------|----------|------------|
 | 2 | REST API monitors CRUD + pause/resume | Done |
-| 3 | Monitor runner engine + checkers | Tiếp theo |
-| 4 | WebSocket real-time (monitorList, heartbeat) | Một phần (emit monitorList) |
-| 5 | Frontend dashboard UI | Chưa bắt đầu |
+| 3 | Monitor runner engine + checkers | Done |
+| 4 | WebSocket real-time (monitorList, heartbeat) | Done |
+| 5 | Frontend dashboard UI | Tiếp theo |
 
 ### API Endpoints (Phase 2)
 
@@ -89,6 +89,14 @@ npm run build
 | `GET` | `/api/monitors/:id/heartbeats` | Lịch sử heartbeat (`?limit=20&offset=0`) |
 | `GET` | `/api/monitors/:id/stats` | Thống kê uptime (`?hours=24`) |
 
-Mỗi thao tác CRUD/pause/resume sẽ emit `monitorList` qua WebSocket.
+Mỗi thao tác CRUD/pause/resume sẽ emit `monitorList` qua WebSocket. Monitor runner tự động check theo `interval`, retry khi lỗi, và emit `heartbeat` real-time.
+
+### Monitor Engine (Phase 3)
+
+- **HTTP checker** (`web`, `app`): axios GET/HEAD, status 200–299 = UP
+- **Postgres checker**: kết nối + chạy query (mặc định `SELECT 1`)
+- **Scheduler**: `setTimeout` với `interval` / `retry_interval`
+- **Retry**: `PENDING` khi chưa hết `max_retries`, sau đó `DOWN`
+- **Lifecycle**: `startAll()` khi server khởi động; `start`/`stop` khi CRUD/pause/resume
 
 Tham chiếu logic cũ trong thư mục `_legacy/`.

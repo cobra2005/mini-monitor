@@ -1,13 +1,13 @@
 import { Module } from '@nestjs/common';
-import { UptimeService } from '../engine/uptime.service.js';
+import { EngineModule } from '../engine/engine.module.js';
 import { EventsModule } from '../events/events.module.js';
 import { MonitorsController } from './monitors.controller.js';
 import { MonitorsService } from './monitors.service.js';
 
 @Module({
-  imports: [EventsModule],
+  imports: [EventsModule, EngineModule],
   controllers: [MonitorsController],
-  providers: [MonitorsService, UptimeService],
+  providers: [MonitorsService],
   exports: [MonitorsService],
 })
 export class MonitorsModule {}
