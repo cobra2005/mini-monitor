@@ -21,6 +21,7 @@ export interface Monitor {
   database_connection_string: string | null;
   database_query: string | null;
   active: boolean;
+  alert_email?: string | null;
   created_at: string;
   latest_heartbeat: Heartbeat | null;
   uptime_percent: number | null;
@@ -45,6 +46,7 @@ export type MonitorFormValues = {
   database_query: string;
   interval: number;
   timeout: number;
+  alert_email: string;
 };
 
 export interface MonitorEvent {

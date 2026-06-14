@@ -28,6 +28,7 @@ const defaultValues: MonitorFormValues = {
   database_query: '',
   interval: 60,
   timeout: 30,
+  alert_email: '',
 };
 
 export function MonitorFormModal({
@@ -42,6 +43,13 @@ export function MonitorFormModal({
       name: (value) => (value.trim() ? null : 'Tên là bắt buộc'),
       interval: (value) => (value >= 10 ? null : 'Tối thiểu 10 giây'),
       timeout: (value) => (value >= 5 ? null : 'Tối thiểu 5 giây'),
+      alert_email: (value) => {
+        const trimmed = value.trim();
+        if (!trimmed) return null;
+        return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)
+          ? null
+          : 'Email không hợp lệ';
+      },
     },
   });
 
@@ -58,6 +66,7 @@ export function MonitorFormModal({
         database_query: monitor.database_query ?? '',
         interval: monitor.interval,
         timeout: monitor.timeout,
+        alert_email: monitor.alert_email ?? '',
       });
     } else {
       form.setValues(defaultValues);
@@ -73,6 +82,7 @@ export function MonitorFormModal({
       type: values.type,
       interval: values.interval,
       timeout: values.timeout,
+      alert_email: values.alert_email.trim() || null,
     };
 
     if (values.type === 'web' || values.type === 'app') {
@@ -169,6 +179,13 @@ export function MonitorFormModal({
             required
             min={5}
             {...form.getInputProps('timeout')}
+          />
+
+          <TextInput
+            label="Email nhận cảnh báo"
+            placeholder="admin@example.com"
+            description="Gửi email khi monitor chuyển sang trạng thái DOWN (để trống nếu không cần)"
+            {...form.getInputProps('alert_email')}
           />
 
           <Group justify="flex-end" mt="md">

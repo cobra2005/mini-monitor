@@ -14,6 +14,7 @@ export interface MonitorApi {
   database_connection_string: string | null;
   database_query: string | null;
   active: boolean;
+  alert_email: string | null;
   created_at: string;
   latest_heartbeat: HeartbeatApi | null;
   uptime_percent: number | null;
@@ -59,6 +60,7 @@ export function toMonitorApi(
     database_connection_string: monitor.databaseConnectionString,
     database_query: monitor.databaseQuery,
     active: monitor.active,
+    alert_email: monitor.alertEmail,
     created_at: monitor.createdAt.toISOString(),
     latest_heartbeat: latestHeartbeat ? toHeartbeatApi(latestHeartbeat) : null,
     uptime_percent: uptimePercent,
@@ -78,6 +80,7 @@ export function toCreateMonitorData(input: CreateMonitorInput) {
     databaseConnectionString: input.database_connection_string ?? null,
     databaseQuery: input.database_query ?? null,
     active: input.active ?? true,
+    alertEmail: input.alert_email ?? null,
   };
 }
 
@@ -97,6 +100,9 @@ export function toUpdateMonitorData(input: UpdateMonitorInput) {
   }
   if (input.database_query !== undefined) data.databaseQuery = input.database_query ?? null;
   if (input.active !== undefined) data.active = input.active;
+  if (input.alert_email !== undefined) {
+    data.alertEmail = input.alert_email ?? null;
+  }
 
   return data;
 }
@@ -114,5 +120,6 @@ export function toMonitorInputShape(monitor: Monitor) {
     database_connection_string: monitor.databaseConnectionString ?? undefined,
     database_query: monitor.databaseQuery ?? undefined,
     active: monitor.active,
+    alert_email: monitor.alertEmail ?? undefined,
   };
 }

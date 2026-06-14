@@ -3,6 +3,14 @@ import { MONITOR_TYPES } from '../constants.js';
 
 const monitorTypeSchema = z.enum(MONITOR_TYPES);
 
+const alertEmailSchema = z.preprocess(
+  (value) => {
+    if (value === '' || value === null || value === undefined) return null;
+    return value;
+  },
+  z.string().email('alert_email must be a valid email').nullable().optional(),
+);
+
 const monitorBaseSchema = z.object({
   name: z.string().min(1, 'name is required'),
   type: monitorTypeSchema,
@@ -15,6 +23,7 @@ const monitorBaseSchema = z.object({
   database_connection_string: z.string().optional(),
   database_query: z.string().optional(),
   active: z.coerce.boolean().default(true),
+  alert_email: alertEmailSchema,
 });
 
 function validateMonitorTypeFields(

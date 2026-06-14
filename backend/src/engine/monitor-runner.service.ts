@@ -9,6 +9,7 @@ import { HttpChecker } from '../checkers/http.checker.js';
 import { PostgresChecker } from '../checkers/postgres.checker.js';
 import { STATUS } from '../common/constants.js';
 import { EventsGateway } from '../events/events.gateway.js';
+import { EmailService } from '../notifications/email.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { UptimeService } from './uptime.service.js';
 
@@ -27,6 +28,7 @@ export class MonitorRunnerService implements OnModuleInit, OnModuleDestroy {
     private readonly prisma: PrismaService,
     private readonly uptimeService: UptimeService,
     private readonly eventsGateway: EventsGateway,
+    private readonly emailService: EmailService,
     private readonly httpChecker: HttpChecker,
     private readonly postgresChecker: PostgresChecker,
   ) {}
@@ -162,9 +164,27 @@ export class MonitorRunnerService implements OnModuleInit, OnModuleDestroy {
     heartbeat.retries = retries;
     state.retries = retries;
 
+    const previousHeartbeat = await this.prisma.heartbeat.findFirst({
+      where: { monitorId },
+      orderBy: { time: 'desc' },
+    });
+
     const saved = await this.prisma.heartbeat.create({
       data: heartbeat,
     });
+
+    if (
+      this.emailService.shouldNotifyDown(
+        previousHeartbeat?.status,
+        saved.status,
+      )
+    ) {
+      void this.emailService.sendDownAlert(monitor, saved).catch((error: Error) => {
+        this.logger.error(
+          `[monitor ${monitorId}] gửi email cảnh báo thất bại: ${error.message}`,
+        );
+      });
+    }
 
     const stats = await this.uptimeService.calculateUptime(monitorId);
 

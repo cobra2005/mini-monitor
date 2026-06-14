@@ -15,6 +15,12 @@ export const createMonitorSchema = z
     database_connection_string: z.string().optional(),
     database_query: z.string().optional(),
     active: z.boolean().default(true),
+    alert_email: z
+      .string()
+      .trim()
+      .email('Email không hợp lệ')
+      .optional()
+      .or(z.literal('')),
   })
   .superRefine((data, ctx) => {
     if ((data.type === 'web' || data.type === 'app') && !data.url) {

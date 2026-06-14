@@ -62,6 +62,7 @@ export function AppLayout() {
         type: values.type,
         interval: values.interval,
         timeout: values.timeout,
+        alert_email: values.alert_email.trim() || null,
       };
 
       if (values.type === 'web' || values.type === 'app') {

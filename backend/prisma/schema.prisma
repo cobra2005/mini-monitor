@@ -20,6 +20,7 @@ model Monitor {
   databaseConnectionString String?     @map("database_connection_string")
   databaseQuery            String?     @map("database_query")
   active                   Boolean     @default(true)
+  alertEmail               String?     @map("alert_email")
   createdAt                DateTime    @default(now()) @map("created_at")
   heartbeats               Heartbeat[]
 
