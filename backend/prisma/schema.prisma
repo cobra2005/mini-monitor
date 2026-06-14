@@ -1,0 +1,41 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model Monitor {
+  id                       Int         @id @default(autoincrement())
+  name                     String
+  type                     String
+  url                      String?
+  method                   String      @default("GET")
+  interval                 Int         @default(60)
+  timeout                  Int         @default(30)
+  maxRetries               Int         @default(1) @map("max_retries")
+  retryInterval            Int         @default(60) @map("retry_interval")
+  databaseConnectionString String?     @map("database_connection_string")
+  databaseQuery            String?     @map("database_query")
+  active                   Boolean     @default(true)
+  createdAt                DateTime    @default(now()) @map("created_at")
+  heartbeats               Heartbeat[]
+
+  @@map("monitors")
+}
+
+model Heartbeat {
+  id        Int      @id @default(autoincrement())
+  monitorId Int      @map("monitor_id")
+  status    Int
+  time      DateTime
+  msg       String?
+  ping      Float?
+  retries   Int      @default(0)
+  monitor   Monitor  @relation(fields: [monitorId], references: [id], onDelete: Cascade)
+
+  @@index([monitorId, time(sort: Desc)])
+  @@map("heartbeats")
+}

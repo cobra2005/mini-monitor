@@ -1,0 +1,77 @@
+# Mini Monitor
+
+Ứng dụng uptime monitoring — monorepo TypeScript với frontend React và backend NestJS.
+
+## Yêu cầu
+
+- Node.js 20+
+- npm 10+
+
+## Cấu trúc dự án
+
+```text
+mini-monitor/
+├── frontend/     # React 19 + Vite + Mantine v9 + Tailwind v4
+├── backend/      # NestJS 11 + WebSockets + Prisma v7 + SQLite
+└── _legacy/      # Code Express monolith cũ (tham khảo khi migrate)
+```
+
+## Cài đặt
+
+```bash
+npm install
+```
+
+## Chạy development
+
+Chạy cả backend và frontend:
+
+```bash
+npm run dev
+```
+
+Hoặc chạy riêng từng phần:
+
+```bash
+npm run dev:backend   # http://localhost:3001
+npm run dev:frontend  # http://localhost:5173
+```
+
+## URLs
+
+| Service  | URL |
+|----------|-----|
+| Frontend | http://localhost:5173 |
+| API Health | http://localhost:3001/api/health |
+| API Monitors | http://localhost:3001/api/monitors |
+| WebSocket | Socket.IO trên port 3001 |
+
+## Database (Prisma + SQLite)
+
+Backend sử dụng Prisma v7 (ESM). `package.json` có `"type": "module"`.
+
+```bash
+cd backend
+npx prisma generate
+npx prisma migrate dev
+```
+
+File database: `backend/data/mini-monitor.db`
+Prisma Client được generate tại: `backend/generated/`
+
+## Build production
+
+```bash
+npm run build
+```
+
+## Roadmap migrate
+
+| Phase | Nội dung |
+|-------|----------|
+| 2 | REST API monitors CRUD + pause/resume |
+| 3 | Monitor runner engine + checkers |
+| 4 | WebSocket real-time (monitorList, heartbeat) |
+| 5 | Frontend dashboard UI |
+
+Tham chiếu logic cũ trong thư mục `_legacy/`.

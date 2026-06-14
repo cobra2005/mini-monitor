@@ -1,3 +1,9 @@
 node_modules/
 data/
 *.db
+.env
+backend/data/
+backend/generated/
+frontend/dist/
+backend/dist/
+_legacy/

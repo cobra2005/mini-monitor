@@ -1,25 +1,14 @@
 {
   "name": "mini-monitor",
-  "version": "1.0.0",
-  "description": "Mini uptime monitor for web, app, and PostgreSQL",
-  "main": "src/server.js",
+  "private": true,
+  "workspaces": [
+    "frontend",
+    "backend"
+  ],
   "scripts": {
-    "start": "node src/server.js",
-    "dev": "node --watch src/server.js",
-    "seed": "node scripts/seed-demo.js",
-    "demo:db": "docker compose -f docker-compose.demo.yaml up -d",
-    "demo:db-down": "docker compose -f docker-compose.demo.yaml down"
-  },
-  "keywords": ["uptime", "monitoring"],
-  "author": "",
-  "license": "ISC",
-  "type": "commonjs",
-  "dependencies": {
-    "axios": "^1.9.0",
-    "dayjs": "^1.11.13",
-    "express": "^5.1.0",
-    "pg": "^8.14.1",
-    "pg-connection-string": "^2.7.0",
-    "socket.io": "^4.8.1"
+    "dev": "npm run dev --workspace=backend & npm run dev --workspace=frontend",
+    "dev:backend": "npm run dev --workspace=backend",
+    "dev:frontend": "npm run dev --workspace=frontend",
+    "build": "npm run build --workspace=backend && npm run build --workspace=frontend"
   }
 }
