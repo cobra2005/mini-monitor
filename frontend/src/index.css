@@ -1,5 +1,21 @@
 @import 'tailwindcss';
 
+:root {
+  color-scheme: dark;
+}
+
 body {
   margin: 0;
+  background-color: #0d1117;
+  color: #e6edf3;
+}
+
+/* Uptime Kuma-like scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-thumb {
+  background: #373e47;
+  border-radius: 3px;
 }

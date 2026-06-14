@@ -56,8 +56,9 @@ export const mergedMonitorSchema = monitorBaseSchema.superRefine((data, ctx) => 
 });
 
 export const heartbeatsQuerySchema = z.object({
-  limit: z.coerce.number().int().positive().max(100).default(20),
+  limit: z.coerce.number().int().positive().max(5000).optional(),
   offset: z.coerce.number().int().min(0).default(0),
+  hours: z.coerce.number().positive().max(48).optional(),
 });
 
 export const statsQuerySchema = z.object({

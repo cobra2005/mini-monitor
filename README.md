@@ -72,7 +72,7 @@ npm run build
 | 2 | REST API monitors CRUD + pause/resume | Done |
 | 3 | Monitor runner engine + checkers | Done |
 | 4 | WebSocket real-time (monitorList, heartbeat) | Done |
-| 5 | Frontend dashboard UI | Tiếp theo |
+| 5 | Frontend dashboard UI | Done |
 
 ### API Endpoints (Phase 2)
 

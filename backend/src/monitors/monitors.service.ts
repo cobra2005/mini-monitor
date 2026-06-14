@@ -131,11 +131,24 @@ export class MonitorsService {
   ): Promise<HeartbeatApi[]> {
     await this.findByIdOrThrow(id);
 
+    const where: { monitorId: number; time?: { gte: Date } } = {
+      monitorId: id,
+    };
+
+    if (query.hours != null) {
+      where.time = {
+        gte: new Date(Date.now() - query.hours * 60 * 60 * 1000),
+      };
+    }
+
     const heartbeats = await this.prisma.heartbeat.findMany({
-      where: { monitorId: id },
+      where,
       orderBy: { time: 'desc' },
-      take: query.limit,
-      skip: query.offset,
+      ...(query.hours == null
+        ? { take: query.limit ?? 100, skip: query.offset }
+        : query.limit != null
+          ? { take: query.limit, skip: query.offset }
+          : { skip: query.offset }),
     });
 
     return heartbeats.map(toHeartbeatApi);
