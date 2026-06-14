@@ -1,10 +1,11 @@
+import { Logger } from '@nestjs/common';
+import { ModuleRef } from '@nestjs/core';
 import {
   OnGatewayConnection,
   OnGatewayDisconnect,
   WebSocketGateway,
   WebSocketServer,
 } from '@nestjs/websockets';
-import { Logger } from '@nestjs/common';
 import { Server, Socket } from 'socket.io';
 
 @WebSocketGateway({
@@ -19,19 +20,15 @@ export class EventsGateway implements OnGatewayConnection, OnGatewayDisconnect {
   @WebSocketServer()
   server!: Server;
 
-  handleConnection(client: Socket) {
+  constructor(private readonly moduleRef: ModuleRef) {}
+
+  async handleConnection(client: Socket) {
     this.logger.log(`Client connected: ${client.id}`);
 
-    client.emit('monitorList', []);
-    client.emit('heartbeat', {
-      monitorID: 0,
-      status: 1,
-      time: new Date().toISOString(),
-      msg: 'WebSocket scaffold ready',
-      ping: 0,
-      retries: 0,
-      uptime_percent: 100,
-    });
+    const { MonitorsService } = await import('../monitors/monitors.service.js');
+    const monitorsService = this.moduleRef.get(MonitorsService, { strict: false });
+    const monitors = await monitorsService.findAllEnriched();
+    client.emit('monitorList', monitors);
   }
 
   handleDisconnect(client: Socket) {

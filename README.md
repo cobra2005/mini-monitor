@@ -67,11 +67,28 @@ npm run build
 
 ## Roadmap migrate
 
-| Phase | Nội dung |
-|-------|----------|
-| 2 | REST API monitors CRUD + pause/resume |
-| 3 | Monitor runner engine + checkers |
-| 4 | WebSocket real-time (monitorList, heartbeat) |
-| 5 | Frontend dashboard UI |
+| Phase | Nội dung | Trạng thái |
+|-------|----------|------------|
+| 2 | REST API monitors CRUD + pause/resume | Done |
+| 3 | Monitor runner engine + checkers | Tiếp theo |
+| 4 | WebSocket real-time (monitorList, heartbeat) | Một phần (emit monitorList) |
+| 5 | Frontend dashboard UI | Chưa bắt đầu |
+
+### API Endpoints (Phase 2)
+
+| Method | Endpoint | Mô tả |
+|--------|----------|-------|
+| `GET` | `/api/health` | Health check |
+| `GET` | `/api/monitors` | Danh sách monitor (kèm `latest_heartbeat`, `uptime_percent`) |
+| `GET` | `/api/monitors/:id` | Chi tiết một monitor |
+| `POST` | `/api/monitors` | Tạo monitor mới |
+| `PUT` | `/api/monitors/:id` | Cập nhật monitor |
+| `DELETE` | `/api/monitors/:id` | Xóa monitor |
+| `POST` | `/api/monitors/:id/pause` | Tạm dừng (`active = false`) |
+| `POST` | `/api/monitors/:id/resume` | Tiếp tục (`active = true`) |
+| `GET` | `/api/monitors/:id/heartbeats` | Lịch sử heartbeat (`?limit=20&offset=0`) |
+| `GET` | `/api/monitors/:id/stats` | Thống kê uptime (`?hours=24`) |
+
+Mỗi thao tác CRUD/pause/resume sẽ emit `monitorList` qua WebSocket.
 
 Tham chiếu logic cũ trong thư mục `_legacy/`.

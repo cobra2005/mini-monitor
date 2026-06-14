@@ -8,18 +8,26 @@ const monitorBaseSchema = z.object({
   type: monitorTypeSchema,
   url: z.string().optional(),
   method: z.string().default('GET'),
-  interval: z.number().int().positive().default(60),
-  timeout: z.number().int().positive().default(30),
-  max_retries: z.number().int().min(0).default(1),
-  retry_interval: z.number().int().positive().default(60),
+  interval: z.coerce.number().int().positive().default(60),
+  timeout: z.coerce.number().int().positive().default(30),
+  max_retries: z.coerce.number().int().min(0).default(1),
+  retry_interval: z.coerce.number().int().positive().default(60),
   database_connection_string: z.string().optional(),
   database_query: z.string().optional(),
-  active: z.boolean().default(true),
+  active: z.coerce.boolean().default(true),
 });
 
-export const createMonitorSchema = monitorBaseSchema.superRefine((data, ctx) => {
+function validateMonitorTypeFields(
+  data: {
+    type?: string;
+    url?: string;
+    database_connection_string?: string;
+  },
+  ctx: z.RefinementCtx,
+  requireFields: boolean,
+) {
   if (data.type === 'web' || data.type === 'app') {
-    if (!data.url) {
+    if (requireFields && !data.url) {
       ctx.addIssue({
         code: 'custom',
         message: 'url is required for web/app monitors',
@@ -28,26 +36,35 @@ export const createMonitorSchema = monitorBaseSchema.superRefine((data, ctx) => 
     }
   }
 
-  if (data.type === 'postgres' && !data.database_connection_string) {
+  if (data.type === 'postgres' && requireFields && !data.database_connection_string) {
     ctx.addIssue({
       code: 'custom',
       message: 'database_connection_string is required for postgres monitors',
       path: ['database_connection_string'],
     });
   }
+}
+
+export const createMonitorSchema = monitorBaseSchema.superRefine((data, ctx) => {
+  validateMonitorTypeFields(data, ctx, true);
 });
 
-export const updateMonitorSchema = monitorBaseSchema.partial().superRefine((data, ctx) => {
-  if (data.type === 'web' || data.type === 'app') {
-    if (data.url === '') {
-      ctx.addIssue({
-        code: 'custom',
-        message: 'url is required for web/app monitors',
-        path: ['url'],
-      });
-    }
-  }
+export const updateMonitorSchema = monitorBaseSchema.partial();
+
+export const mergedMonitorSchema = monitorBaseSchema.superRefine((data, ctx) => {
+  validateMonitorTypeFields(data, ctx, true);
+});
+
+export const heartbeatsQuerySchema = z.object({
+  limit: z.coerce.number().int().positive().max(100).default(20),
+  offset: z.coerce.number().int().min(0).default(0),
+});
+
+export const statsQuerySchema = z.object({
+  hours: z.coerce.number().positive().default(24),
 });
 
 export type CreateMonitorInput = z.infer<typeof createMonitorSchema>;
 export type UpdateMonitorInput = z.infer<typeof updateMonitorSchema>;
+export type HeartbeatsQuery = z.infer<typeof heartbeatsQuerySchema>;
+export type StatsQuery = z.infer<typeof statsQuerySchema>;
